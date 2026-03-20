@@ -1,0 +1,28 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environment
+bin/
+lib/
+include/
+pyvenv.cfg
+
+# Mac system files
+.DS_Store
+
+# Logs
+*.log
+
+# Environment variables
+.env
+
+# Jupyter notebooks checkpoints
+.ipynb_checkpoints/
+
+# VS Code settings
+.vscode/
+
+# Data files (if large or sensitive)
+data/
+*.csv
