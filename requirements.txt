@@ -3,3 +3,6 @@ pandas
 scikit-learn
 tldextract
 networkx
+fasttext
+rapidfuzz
+tldextract
