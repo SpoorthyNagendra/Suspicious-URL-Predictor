@@ -11,7 +11,7 @@ def split_data(data, test_size):
     # split
     train_lines, test_lines = train_test_split(
         data,
-        test_size=0.2,
+        test_size= test_size,
         random_state=42,
         shuffle=True
     )
@@ -28,7 +28,7 @@ def split_data(data, test_size):
 def write_lines(data, path):
     with open(path, "w", encoding="utf-8") as f:
         for line in data:
-            f.write(line + "\n")
+            f.write(line)
 
 def train(data):
     model = fasttext.train_supervised(
