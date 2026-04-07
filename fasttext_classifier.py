@@ -33,7 +33,7 @@ def write_lines(data, path):
 def train(data):
     model = fasttext.train_supervised(
         input = data,
-        epoch = 25,
+        epoch = 1,
         lr = 0.5,
         wordNgrams = 2,
         verbose = 0
@@ -42,8 +42,10 @@ def train(data):
     
 def test(model, data):
     result = model.test(data)
+    print(result)
     print(f"Precision: {result[1]:.3f}")
     print(f"Recall:    {result[2]:.3f}")
+    # add custom f1 score calc?
 
 if __name__ == '__main__':
     data_path = input('Enter path to data set: ')

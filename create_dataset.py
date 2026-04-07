@@ -1,5 +1,5 @@
 import pandas as pd
-
+import random
 def create_Fasttext_Dataset(suspicious_csv, benign_csv):
     '''
     This function will take in the supsicious csv data and benign data to format
@@ -15,9 +15,14 @@ def create_Fasttext_Dataset(suspicious_csv, benign_csv):
             f.write('__label__malicious ' + row['url'] + "\n")
         
         for _, row in df2.iterrows():
-            f.write('__label__clean ' + row['url'] + "\n")
-
+            # need to randomly add http/https to match suspicous data
+            # so the model does not focus on this part of the url
+            randint = random.randint(0, 100)
+            if randint > 80:
+                f.write('__label__clean ' + 'http://' + row['url'] + "\n")
+            else:
+                f.write('__label__clean ' + 'https://' + row['url'] + "\n")
 if __name__ == "__main__":
-    suspicious_data = input('Enter the path to suspicious data')
-    benign_data = input('Enter the path to benign data')
+    suspicious_data = input('Enter the path to suspicious data: ')
+    benign_data = input('Enter the path to benign data: ')
     create_Fasttext_Dataset(suspicious_data, benign_data)
