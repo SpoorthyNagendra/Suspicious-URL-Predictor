@@ -15,15 +15,15 @@ def split_data(data, test_size):
         random_state=42,
         shuffle=True
     )
-    split_data = {
+    train_test_data = {
         'train_lines' : 'data/traintest_data.txt',
         'test_lines' :  'data/test_data.txt',
     }
 
-    write_lines(train_lines, split_data['train_lines'])
-    write_lines(test_lines, split_data['test_lines'])
+    write_lines(train_lines, traintest_data['train_lines'])
+    write_lines(test_lines, traintest_data['test_lines'])
 
-    return split_data
+    return traintest_data
 
 def write_lines(data, path):
     with open(path, "w", encoding="utf-8") as f:
