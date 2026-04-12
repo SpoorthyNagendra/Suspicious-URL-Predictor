@@ -1,5 +1,5 @@
-def predict_url(features):
-    '''Predicts whether a URL is suspicious or benign based on extracted features.'''
+def compute_score(features):
+    '''Computes a suspiciousness score for a URL based on extracted features.'''
 
     score = 0
 
@@ -45,9 +45,22 @@ def predict_url(features):
     if features["digit_ratio"] > 0.2:
         score += 2
     
-    print(f"Score: {score}")
+    return score
 
+def get_confidence_tier(score):
+    if score>= 8:
+        return "Highly Suspicious"
+    elif score >= 5:
+        return "Moderately Suspicious"
+    elif score >= 2:
+        return "Low Suspicious"
+    else:
+        return "Benign"
+    
+def predict_url(features):
+    score = compute_score(features)
+    tier = get_confidence_tier(score)
+    label = "Suspicious" if score >= 2 else "Benign"
 
-    if score >= 2:
-        return "Suspicious"
-    return "Benign"
+    print(f" Score: {score} | Tier: {tier} | Label: {label}")   
+    return {"score": score, "tier": tier, "label": label}

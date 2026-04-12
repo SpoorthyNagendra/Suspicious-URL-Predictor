@@ -20,10 +20,10 @@ def split_data(data, test_size):
         'test_lines' :  'data/test_data.txt',
     }
 
-    write_lines(train_lines, traintest_data['train_lines'])
-    write_lines(test_lines, traintest_data['test_lines'])
+    write_lines(train_lines, train_test_data['train_lines'])
+    write_lines(test_lines, train_test_data['test_lines'])
 
-    return traintest_data
+    return train_test_data
 
 def write_lines(data, path):
     with open(path, "w", encoding="utf-8") as f:
