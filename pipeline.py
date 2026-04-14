@@ -2,6 +2,7 @@ import pandas as pd
 import time
 from main import process_url
 from classifier import compute_score, get_confidence_tier
+import random
 
 def load_urls(file_path):
     with open(file_path, 'r', encoding="utf-8") as f:
@@ -59,6 +60,11 @@ if __name__ == "__main__":
         output_file = "data/scored_urls.csv"
 
     urls    = load_urls(input_file)
+    try:
+        num_urls = input(f'Enter how many URLs you want to use (loaded {len(urls)}): ')
+        urls = random.sample(urls, int(num_urls))
+    except:
+        print('Invalid number entered, using all URLS')
     results = run_batch(urls)  
     df      = save_results(results, output_file)
     print("\n[+] Preview of first 5 rows:")

@@ -12,6 +12,8 @@ def extract_url_features(url):
         ext = tldextract.extract(url)
 
         features = {}
+        # ----URL -----
+        features["url"] = url
         # ----URL length -----
         features["url_length"] = len(url)
 
