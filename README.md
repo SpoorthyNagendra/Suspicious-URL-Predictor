@@ -73,11 +73,11 @@ Before running the pipeline, you need to manually download two essential dataset
 
 The application is designed as a pipeline. For the best results, follow this order in the Streamlit UI:
 
-1. **📡 1. Fetch Fresh URLs**: Downloads the latest malicious URLs from live APIs (URLHaus, PhishStats).
-2. **🗄️ 2. Merge Dataset**: Merges your downloaded URLs with a benign dataset (Top 1M domains) to create a training file (`data/fasttextData.txt`).
-3. **🧠 3. Run FastText Model**: Trains the machine learning model on your merged data. The model is saved to `data/fasttext_model.ftz`.
-4. **🚀 4. Run Pipeline (Batch)**: Takes a list of URLs, extracts features, and uses the model to assign a **Risk Score** to each. Results are saved to `data/streamlit_scored_urls.csv`.
-5. **🕸️ 5. Campaign Clustering**: Groups the scored URLs by shared patterns (regex) and infrastructure (SSL certificates, Page Titles) to identify coordinated attack campaigns.
+1. **Fetch Fresh URLs**: Downloads the latest malicious URLs from live APIs (URLHaus, PhishStats).
+2. **Merge Dataset**: Merges your downloaded URLs with a benign dataset (Top 1M domains) to create a training file (`data/fasttextData.txt`).
+3. **Run FastText Model**: Trains the machine learning model on your merged data. The model is saved to `data/fasttext_model.ftz`.
+4. **Run Pipeline (Batch)**: Takes a list of URLs, extracts features, and uses the model to assign a **Risk Score** to each. Results are saved to `data/streamlit_scored_urls.csv`.
+5. **Campaign Clustering**: Groups the scored URLs by shared patterns (regex) and infrastructure (SSL certificates, Page Titles) to identify coordinated attack campaigns.
 
 ---
 
@@ -95,6 +95,21 @@ The system converts every URL into a structured set of numerical features for an
 | `has_ip` | 1 if the URL contains an IP address instead of a domain |
 | `num_hyphens` | Count of `-` characters |
 | `num_dots` | Count of `.` characters |
+
+---
+
+---
+
+## Core Methodology
+
+### 1. Hybrid Scoring Engine
+The system assigns a **Risk Score** (0-10+) using a hybrid approach:
+*   **Machine Learning (40%)**: A FastText model trained on millions of URLs to detect subtle textual patterns.
+*   **Heuristics (40%)**: Rule-based detection for typosquatting, brand similarity (Levenshtein distance), and suspicious TLDs.
+*   **Infrastructure (20%)**: Checks for valid SSL certificates, IP-based hosting, and Page Title signatures.
+
+### 2. Campaign Clustering Logic
+Unlike standard detectors, this tool groups URLs into **Campaign Clusters**. If multiple domains share the same **SSL Certificate Fingerprint** or **HTML Page Title Hash**, they are linked together in a graph database. This reveals hidden infrastructure used by the same threat actor across different phishing domains.
 
 ---
 
