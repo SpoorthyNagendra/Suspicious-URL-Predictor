@@ -98,8 +98,6 @@ The system converts every URL into a structured set of numerical features for an
 
 ---
 
----
-
 ## Core Methodology
 
 ### 1. Hybrid Scoring Engine
