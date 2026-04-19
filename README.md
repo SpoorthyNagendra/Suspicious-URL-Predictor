@@ -1,203 +1,116 @@
-# Suspicious-URL-Capstone
+# 🔍 Suspicious URL Detection Pipeline
 
-
-## URL Feature Extraction for Suspicious URL Detection
-
-This module extracts structural (**lexical**) features from a given URL.  
-These features are widely used in cybersecurity and machine learning systems to identify potentially suspicious or malicious URLs.
+This project is a comprehensive security tool designed to detect, analyze, and cluster suspicious URLs using a combination of **Lexical Feature Extraction**, **Machine Learning (FastText)**, and **Graph-based Campaign Clustering**.
 
 ---
 
-## Overview
+## 🚀 Getting Started
 
-The code processes a URL string and converts it into a structured set of numerical features.  
-These features describe patterns related to:
+You can run this project either using **Docker** (recommended for consistency) or **Locally**.
 
-- URL length  
-- Character composition  
-- Domain structure  
+### Option A: Docker (Recommended)
+This is the easiest way to run the project without worrying about Python versions or dependencies.
 
-The extracted features can be used as input to:
-- Machine learning models  
-- Rule-based detection systems  
-
----
-
-## Extracted Features
-
-### Feature Summary
-
-| Feature | Description | Output Type |
-|--------|------------|------------|
-| `url_length` | Total number of characters in URL | Integer |
-| `num_digits` | Count of numeric characters | Integer |
-| `num_special_chars` | Count of non-alphanumeric characters | Integer |
-| `num_subdomains` | Number of subdomain levels | Integer |
-| `has_https` | Whether HTTPS is used | 0 or 1 |
-| `has_ip` | Whether URL contains an IP address | 0 or 1 |
-| `num_hyphens` | Count of '-' characters | Integer |
-| `num_dots` | Count of '.' characters | Integer |
-
----
-
-## 🔎 Feature Computation
-
-### 1. URL Length
-```python
-len(url)
-```
-- Measures total number of characters in the URL
-- Longer URLs may indicate obfuscation or hidden parameters
-### 2. Number of Digits
-```python
-sum(c.isdigit() for c in url)
-```
-- Counts numeric characters in the URL
-- Numbers are often used to mimic legitimate domains
-### 3. Number of Special Characters
-```python
-len(re.findall(r"[^a-zA-Z0-9]", url))
-```
-- Counts non-alphanumeric characters
-- Includes symbols such as /, ?, =, -, @, etc.
-
-### 4. Number of Subdomains
-```python
-len(ext.subdomain.split(".")) if ext.subdomain else 0
-```
-- Counts the number of subdomain levels before the main domain
-  
-mail.google.com        → 1
-a.b.c.example.com     → 3
-
-### 5. HTTPS Usage
-1 if parsed.scheme == "https" else 0
-- Indicates whether the URL uses HTTPS
-
-| Value	| Meaning |
-|--------|---------|
-|1|HTTPS present|
-|0|HTTP or other|
-
-### 6. IP Address in URL
-1 if re.search(r"\d+\.\d+\.\d+\.\d+", url) else 0
-- Detects presence of an IPv4 address instead of a domain name
-
-Examples:
-http://192.168.1.1/login → 1
-https://example.com      → 0
-
-### 7. Number of Hyphens
-url.count("-")
-- Counts occurrences of the - character
-
-### 8. Number of Dots
-url.count(".")
-- Counts occurrences of .
-- Indicates domain and subdomain depth
-
----
-
-## FastText Model (URL Classification)
-
-This project also uses a FastText supervised model to classify URLs as:
-- Malicious
-- Benign
-
-The model learns from labeled URL data and captures textual patterns in URLs.
-
-### Overview
-
-FastText is trained on a dataset of labeled URLs and is used to:
-- Learn common patterns in malicious URLs
-- Provide an additional classification signal
-- Support rule-based scoring
-
-### Training Dataset Format
-
-The dataset is formatted for FastText using the following structure:
-
-```
-__label__malicious http://example.com/login
-__label__clean https://google.com
-```
-
-Each line contains:
-- A label (__label__malicious or __label__clean)
-- A URL
-
-### Model Usage
-
-The FastText model can:
-- Predict whether a URL is malicious
-- Output a confidence score
-- Complement rule-based detection
-
-### Running FastText
-
-1. **Train the Model**
+1. **Install Docker Desktop** on your machine.
+2. **Open a terminal** in the project folder.
+3. **Run the application**:
    ```bash
-   python fasttext_classifier.py
+   docker-compose up
+   ```
+4. **Access the UI**: Open [http://localhost:8501](http://localhost:8501) in your browser.
+
+> [!IMPORTANT]
+> If you make any changes to the source code (Python files, etc.), you must **rebuild** the image for the changes to take effect:
+> ```bash
+> docker-compose build
+> ```
+
+> [!TIP]
+> Any data generated or models trained inside Docker are automatically saved to your local `data/` folder on your Mac/PC.
+
+---
+
+### Option B: Local Installation
+If you prefer to run it natively:
+
+1. **Create a virtual environment**:
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # Mac/Linux
+   venv\Scripts\activate     # Windows
+   ```
+2. **Install dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. **Run the Streamlit Dashboard**:
+   ```bash
+   streamlit run app.py
    ```
 
-   What it does:
-   - Loads labeled dataset
-   - Splits into train/test sets
-   - Trains FastText model
+---
 
-2. **Predict on URLs**
+## 📂 Data Requirements
 
-   The model can be used to:
-   - Classify URLs
-   - Generate probability scores
+Before running the pipeline, you need to manually download two essential datasets and place them in the `data/` folder. These files are ignored by GitHub due to their size.
 
-### Integration with Pipeline
+1. **Malicious URLs (URLhaus)**:
+   - **Download**: [URLhaus CSV Full](https://urlhaus.abuse.ch/api/#retrieve)
+   - **Filename**: Save as `urlhaus.csv` in the `data/` directory.
 
-FastText is used alongside:
-- Feature extraction (feature_extractor.py)
-- Rule-based scoring (classifier.py)
+2. **Benign URLs (Tranco Top 1M)**:
+   - **Download**: [Tranco List](https://tranco-list.eu)
+   - **Filename**: Save as `top-1m.csv` in the `data/` directory.
+   - **Important**: Open this file and change the first line (header) to `id,url` so the scripts can read it correctly.
 
-Together they provide:
-- Pattern-based detection
-- Statistical learning
+3. **FastText Model**:
+   - If you already have a trained model (`fasttext_model.ftz`), place it inside the `data/` folder. If not, you can generate it using Step 3 of the process flow below.
 
-### Full Pipeline Execution
 
-**Step 1 — Fetch Data**
+---
+
+## 🔄 Process Flow (Step-by-Step)
+
+The application is designed as a pipeline. For the best results, follow this order in the Streamlit UI:
+
+1. **📡 1. Fetch Fresh URLs**: Downloads the latest malicious URLs from live APIs (URLHaus, PhishStats).
+2. **🗄️ 2. Merge Dataset**: Merges your downloaded URLs with a benign dataset (Top 1M domains) to create a training file (`data/fasttextData.txt`).
+3. **🧠 3. Run FastText Model**: Trains the machine learning model on your merged data. The model is saved to `data/fasttext_model.ftz`.
+4. **🚀 4. Run Pipeline (Batch)**: Takes a list of URLs, extracts features, and uses the model to assign a **Risk Score** to each. Results are saved to `data/streamlit_scored_urls.csv`.
+5. **🕸️ 5. Campaign Clustering**: Groups the scored URLs by shared patterns (regex) and infrastructure (SSL certificates, Page Titles) to identify coordinated attack campaigns.
+
+---
+
+## 📊 Extracted Features
+
+The system converts every URL into a structured set of numerical features for analysis:
+
+| Feature | Description |
+|--------|------------|
+| `url_length` | Total number of characters in URL |
+| `num_digits` | Count of numeric characters (often used for obfuscation) |
+| `num_special_chars` | Count of symbols like `/`, `?`, `=`, `@`, etc. |
+| `num_subdomains` | Number of subdomain levels (e.g., `a.b.c.com`) |
+| `has_https` | 1 if the URL uses HTTPS, 0 otherwise |
+| `has_ip` | 1 if the URL contains an IP address instead of a domain |
+| `num_hyphens` | Count of `-` characters |
+| `num_dots` | Count of `.` characters |
+
+---
+
+## 📁 File Structure
+
+- `app.py`: The main Streamlit dashboard.
+- `docker-compose.yml`: Configuration for easy one-command startup.
+- `data/`: **(Crucial)** This folder stores all your CSVs, training text files, and the trained `.ftz` model.
+- `classifier.py`: The logic for calculating the final Risk Score.
+- `feature_extractor.py`: The logic for lexical analysis of URLs.
+- `campaign_clusters.py`: Graph-based analysis for identifying threat actors.
+
+---
+
+## 📝 Note on Permissions (Docker)
+If you encounter a `PermissionError` while running Docker on Mac, run the following command in your terminal to ensure Docker can write to your data folder:
 ```bash
-python data_fetcher.py
+chmod -R 777 data
 ```
-
-**Step 2 — Score URLs**
-```bash
-python pipeline.py
-```
-
-**Step 3 — Cluster URLs**
-```bash
-python campaign_clusters.py
-```
-
-**Final Flow:**
-Fetch URLs → Extract Features → Score URLs → Cluster Patterns → Analyze Insights
-
-### Notes
-
-- FastText model is optional for clustering phase
-- Main detection relies on:
-  - feature extraction
-  - rule-based scoring
-- FastText helps improve classification understanding
-
-### Summary
-
-This project combines:
-- Lexical feature extraction
-- Machine learning (FastText)
-- Rule-based scoring
-- Graph + pattern clustering
-
-to detect and analyze suspicious URLs.
-
-
-

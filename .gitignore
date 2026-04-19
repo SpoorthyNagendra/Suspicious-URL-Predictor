@@ -26,3 +26,4 @@ pyvenv.cfg
 # Data files (if large or sensitive)
 data/
 *.csv
+*.ftz

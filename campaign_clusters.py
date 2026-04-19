@@ -78,20 +78,20 @@ MALWARE_ARCH = re.compile(
     re.IGNORECASE
 )
  
-# Shell/script payload extensions
-SHELL_PAYLOAD = re.compile(r'\.(sh|ps1|bat|cmd)$', re.IGNORECASE)
+# Shell/script and binary payloads
+BINARY_PAYLOAD = re.compile(r'\.(sh|ps1|bat|cmd|exe|msi|apk)$', re.IGNORECASE)
  
 # GitHub raw content abuse
 GITHUB_DOMAINS = {"github.com", "raw.githubusercontent.com"}
  
-# Suspicious zip delivery via GitHub (fake software/games)
-GITHUB_ZIP = re.compile(r'\.zip$', re.IGNORECASE)
+# Suspicious payload delivery via GitHub (fake software/games/malware)
+GITHUB_PAYLOAD = re.compile(r'\.(zip|exe|rar|7z)$', re.IGNORECASE)
  
 # IP + high port pattern (IoT botnet C2)
 IP_PORT_PATTERN = re.compile(r'^\d+\.\d+\.\d+\.\d+:\d{4,5}$')
  
 # Botnet loader paths — very strong signal from your data
-BOTNET_LOADER_PATH = re.compile(r'^/(i|bin\.sh)$', re.IGNORECASE)
+BOTNET_LOADER_PATH = re.compile(r'^/(\.i|i|bin\.sh|mozi\.[a-z])$', re.IGNORECASE)
  
 # US state names used as geo-targeted payload paths
 US_STATES = re.compile(
@@ -123,7 +123,7 @@ def assign_pattern_cluster(url):
  
         # --- Cluster 2: Malware Payload Distribution ---
         # Raw IP (no port) serving architecture-specific binaries
-        if ip_only and (MALWARE_ARCH.search(path) or SHELL_PAYLOAD.search(path)):
+        if ip_only and (MALWARE_ARCH.search(path) or BINARY_PAYLOAD.search(path)):
             return "Malware Payload Distribution"
  
         # --- Cluster 3: Geo-Targeted Malware ---
@@ -136,16 +136,16 @@ def assign_pattern_cluster(url):
         if UUID_PATTERN.search(path):
             return "Shared Phishing Infrastructure"
  
-        # --- Cluster 5: GitHub Abuse (Zip Delivery) ---
-        # Legitimate GitHub domains hosting suspicious zip payloads
+        # --- Cluster 5: GitHub Abuse (Payload Delivery) ---
+        # Legitimate GitHub domains hosting suspicious payloads
         base_host = host.replace("www.", "")
-        if base_host in GITHUB_DOMAINS and GITHUB_ZIP.search(path):
-            return "GitHub Abuse - Zip Delivery"
+        if base_host in GITHUB_DOMAINS and GITHUB_PAYLOAD.search(path):
+            return "GitHub Abuse - Payload Delivery"
  
-        # --- Cluster 6: Shell Script Delivery ---
-        # Non-IP domains serving shell/script payloads
-        if SHELL_PAYLOAD.search(path):
-            return "Shell Script Delivery"
+        # --- Cluster 6: Executable / Script Delivery ---
+        # Non-IP domains serving shell/script/binary payloads
+        if BINARY_PAYLOAD.search(path):
+            return "Executable / Script Delivery"
  
         # --- Cluster 7: Suspicious Domain - No Clear Pattern ---
         return "Suspicious - Uncategorized"

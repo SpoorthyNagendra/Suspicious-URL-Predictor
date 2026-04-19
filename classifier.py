@@ -2,7 +2,7 @@ import fasttext
 
 def compute_score(features):
     '''Computes a suspiciousness score for a URL based on extracted features.'''
-    fasttext_model = fasttext.load_model('fasttext_model.ftz')
+    fasttext_model = fasttext.load_model('data/fasttext_model.ftz')
     score = 0
 
     if 'malicious' in fasttext_model.predict(features["url"]):

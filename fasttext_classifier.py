@@ -56,4 +56,4 @@ if __name__ == '__main__':
     test(model, train_test_data['test_lines'])
     save_model = input('Do you want to save the model? Y/N: ')
     if save_model == 'Y':
-        model.save_model('fasttext_model.ftz')
+        model.save_model('data/fasttext_model.ftz')

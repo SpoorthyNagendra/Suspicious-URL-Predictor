@@ -1,0 +1,9 @@
+.git/
+__pycache__/
+suspicious_url/
+.venv/
+venv/
+env/
+.DS_Store
+*.pyc
+*.ftz
